@@ -29,9 +29,18 @@ public class MesaOre extends Block {
         this.material = material;
     }
 
-    public static boolean esMaterial(ItemStack s) {
+    public static List<Item> materiales() {
         return List.of(Items.DIAMOND, Items.GOLD_INGOT, Items.EMERALD, Items.REDSTONE,
-                Items.LAPIS_LAZULI, Items.COPPER_INGOT).contains(s.getItem());
+                Items.LAPIS_LAZULI, Items.COPPER_INGOT);
+    }
+
+    public static boolean esMaterial(ItemStack s) {
+        return materiales().contains(s.getItem());
+    }
+
+    /** Material entregado por las mesas (los normales de Minecraft no cuentan). */
+    public static boolean esDelJuego(ItemStack s) {
+        return esMaterial(s) && s.hasTag() && s.getTag().contains("juegonieve_uno");
     }
 
     public static final int MAXIMO = 3;

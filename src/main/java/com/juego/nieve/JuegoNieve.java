@@ -77,6 +77,11 @@ public class JuegoNieve {
         }
     }
 
+    public static final RegistryObject<Block> MESA_ENTREGA = bloque("mesa_entrega",
+            () -> new MesaEntrega(madera()));
+    public static final RegistryObject<BlockEntityType<MesaEntregaDatos>> ENTREGA_DATOS =
+            DATOS_BLOQUE.register("entrega",
+                    () -> BlockEntityType.Builder.of(MesaEntregaDatos::new, MESA_ENTREGA.get()).build(null));
     public static final RegistryObject<Block> BLOQUE_IMPULSO = bloque("bloque_impulso",
             () -> new Block(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.METAL)));
     public static final RegistryObject<BlockEntityType<MesaDatos>> MESA_DATOS = DATOS_BLOQUE.register("mesa",

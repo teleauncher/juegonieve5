@@ -27,6 +27,7 @@ public class ClienteRegistro {
         e.registerEntityRenderer(JuegoNieve.CARRITO.get(), CarritoRenderer::new);
         e.registerEntityRenderer(JuegoNieve.MOB_LASER.get(), MobLaserRenderer::new);
         e.registerBlockEntityRenderer(JuegoNieve.MESA_DATOS.get(), MesaRenderer::new);
+        e.registerBlockEntityRenderer(JuegoNieve.ENTREGA_DATOS.get(), PantallaRenderer::new);
     }
 
     @SubscribeEvent

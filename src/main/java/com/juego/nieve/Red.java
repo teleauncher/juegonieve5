@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Mensajes entre el servidor y los jugadores. */
 public class Red {
     private static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(JuegoNieve.ID, "main"), () -> "3", "3"::equals, "3"::equals);
+            new ResourceLocation(JuegoNieve.ID, "main"), () -> "4", "4"::equals, "4"::equals);
 
     public record Estado(UUID id, boolean fuego, int calor, boolean congelado, int progreso, boolean carreras) {
     }
@@ -36,7 +36,20 @@ public class Red {
         CANAL.send(PacketDistributor.ALL.noArg(), estado);
     }
 
+    /** Cantidad de cada material que pide el pedido actual (null = no hay). */
+    public record Pedido(int[] cantidades) {
+    }
+
+    public static void enviarPedido(int[] cantidades) {
+        CANAL.send(PacketDistributor.ALL.noArg(), new Pedido(cantidades == null ? new int[0] : cantidades));
+    }
+
     public static void registrar() {
+        CANAL.registerMessage(4, Pedido.class, (m, b) -> b.writeVarIntArray(m.cantidades()),
+                b -> new Pedido(b.readVarIntArray()), (m, c) -> {
+                    c.get().enqueueWork(() -> EstadoCliente.pedido = m.cantidades());
+                    c.get().setPacketHandled(true);
+                });
         CANAL.registerMessage(2, Laser.class, (e, b) -> {
             b.writeUUID(e.id());
             b.writeBoolean(e.activo());

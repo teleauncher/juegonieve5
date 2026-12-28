@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "juegonieve:block/mesa_entrega"
+    },
+    "facing=south": {
+      "model": "juegonieve:block/mesa_entrega"
+    },
+    "facing=east": {
+      "model": "juegonieve:block/mesa_entrega"
+    },
+    "facing=west": {
+      "model": "juegonieve:block/mesa_entrega"
+    }
+  }
+}

@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraftforge.client.event.ScreenEvent;
 import com.juego.nieve.MesaMateriales;
 import com.juego.nieve.MesaOre;
+import com.juego.nieve.MesaEntrega;
 import java.util.UUID;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.Block;
@@ -44,7 +45,7 @@ public class ClienteEventos {
         // Mirando una mesa o un carrito, el clic se usa para ellos
         if (mc.hitResult instanceof BlockHitResult bloque && mc.level != null) {
             Block b = mc.level.getBlockState(bloque.getBlockPos()).getBlock();
-            if (b instanceof MesaOre || b instanceof MesaMateriales) {
+            if (b instanceof MesaOre || b instanceof MesaMateriales || b instanceof MesaEntrega) {
                 return false;
             }
         }

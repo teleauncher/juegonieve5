@@ -6,6 +6,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +46,22 @@ public class JuegoLaser {
 
     private static final Map<UUID, Jugador> JUGADORES = new HashMap<>();
 
+    private static int cuenta;        // ticks que faltan para empezar
+    private static int[] pedido;      // cantidad de cada material, o null
+
+    public static int[] pedido() {
+        return pedido;
+    }
+
+    public static void nuevoPedido(ServerLevel nivel) {
+        pedido = new int[MesaOre.materiales().size()];
+        int total = 1 + nivel.random.nextInt(5);
+        for (int i = 0; i < total; i++) {
+            pedido[nivel.random.nextInt(pedido.length)]++;
+        }
+        Red.enviarPedido(pedido);
+    }
+
     public static boolean participa(ServerPlayer p) {
         return JUGADORES.containsKey(p.getUUID());
     }
@@ -76,6 +93,7 @@ public class JuegoLaser {
                 p.sendSystemMessage(Component.literal("§cCambia la dificultad: en Pacífico los monstruos no atacan."));
             }
         }
+        cuenta = JUGADORES.isEmpty() ? 0 : 10 * 20;
         return JUGADORES.size();
     }
 
@@ -90,6 +108,9 @@ public class JuegoLaser {
             Red.enviarATodos(new Red.Laser(id, false, 0, 0, false, 0));
         }
         JUGADORES.clear();
+        cuenta = 0;
+        pedido = null;
+        Red.enviarPedido(null);
         for (ServerLevel nivel : server.getAllLevels()) {
             for (MobLaser mob : nivel.getEntities(JuegoNieve.MOB_LASER.get(), m -> true)) {
                 mob.discard();
@@ -98,6 +119,8 @@ public class JuegoLaser {
     }
 
     public static void olvidar() {
+        cuenta = 0;
+        pedido = null;
         JUGADORES.clear();
     }
 
@@ -305,7 +328,23 @@ public class JuegoLaser {
 
     /** Cada 5 segundos aparece un monstruo cerca de cada jugador (maximo 2 por jugador). */
     public static void generar(MinecraftServer server) {
-        if (JUGADORES.isEmpty() || server.getTickCount() % 100 != 0) {
+        if (JUGADORES.isEmpty()) {
+            return;
+        }
+        if (cuenta > 0) {
+            if (cuenta % 20 == 0) {
+                titulo(server, "§e" + cuenta / 20);
+            }
+            if (--cuenta == 0) {
+                titulo(server, "§a¡YA!");
+                nuevoPedido(server.overworld());
+            }
+            return;
+        }
+        if (server.getTickCount() % 20 == 0) {
+            Red.enviarPedido(pedido); // para quien se conecte despues
+        }
+        if (server.getTickCount() % 100 != 0) {
             return;
         }
         for (UUID id : JUGADORES.keySet()) {
@@ -324,6 +363,16 @@ public class JuegoLaser {
                 mob.setPersistenceRequired();
                 mob.addTag(ETIQUETA);
                 nivel.addFreshEntity(mob);
+            }
+        }
+    }
+
+    private static void titulo(MinecraftServer server, String texto) {
+        for (UUID id : JUGADORES.keySet()) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p != null) {
+                p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(texto)));
+                sonido(p, SoundEvents.UI_BUTTON_CLICK.value());
             }
         }
     }

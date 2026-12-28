@@ -49,7 +49,10 @@ public class EstadoCliente {
         return e != null && e.roto();
     }
 
+    public static int[] pedido = new int[0];
+
     public static void limpiar() {
+        pedido = new int[0];
         ESTADOS.clear();
         LASER.clear();
     }

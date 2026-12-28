@@ -1,6 +1,8 @@
 package com.juego.nieve;
 
 import net.minecraft.commands.Commands;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
@@ -166,20 +168,31 @@ public class Eventos {
         }
     }
 
-    // Los lentes rotos no se pueden tirar
+    // Ni los materiales del juego ni los lentes rotos se pueden tirar
     @SubscribeEvent
     public static void tirar(ItemTossEvent e) {
-        if (e.getPlayer() instanceof ServerPlayer p && JuegoLaser.participa(p)
-                && e.getEntity().getItem().is(JuegoNieve.VISOR_ROTO.get())) {
+        ItemStack s = e.getEntity().getItem();
+        boolean rotos = s.is(JuegoNieve.VISOR_ROTO.get()) && e.getPlayer() instanceof ServerPlayer sp
+                && JuegoLaser.participa(sp);
+        if (e.getPlayer() instanceof ServerPlayer p && (rotos || MesaOre.esDelJuego(s))
+                && p.getInventory().add(s.copy())) {
             e.setCanceled(true);
-            p.getInventory().add(e.getEntity().getItem());
+            p.inventoryMenu.sendAllDataToRemote();
+        }
+    }
+
+    // Tampoco se pueden recoger mas de 3 del suelo
+    @SubscribeEvent
+    public static void recoger(EntityItemPickupEvent e) {
+        if (MesaOre.esDelJuego(e.getItem().getItem()) && MesaOre.inventarioLleno(e.getEntity())) {
+            e.setCanceled(true);
         }
     }
 
     // El casco no se pierde al morir
     @SubscribeEvent
     public static void soltar(LivingDropsEvent e) {
-        e.getDrops().removeIf(d -> d.getItem().is(JuegoNieve.VISOR.get())
+        e.getDrops().removeIf(d -> MesaOre.esDelJuego(d.getItem()) || d.getItem().is(JuegoNieve.VISOR.get())
                 || d.getItem().is(JuegoNieve.VISOR_ROTO.get()));
     }
 

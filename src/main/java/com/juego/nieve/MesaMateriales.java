@@ -1,5 +1,6 @@
 package com.juego.nieve;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -112,7 +113,18 @@ public class MesaMateriales extends BaseEntityBlock {
     }
 
     private boolean esPedido(MesaDatos mesa) {
-        return total(mesa) == 5 && contar(mesa, Items.DIAMOND) == 2 && contar(mesa, Items.GOLD_INGOT) == 3;
+        int[] pedido = JuegoLaser.pedido();
+        if (pedido == null) {
+            return false;
+        }
+        int suma = 0;
+        for (int i = 0; i < pedido.length; i++) {
+            if (contar(mesa, MesaOre.materiales().get(i)) != pedido[i]) {
+                return false;
+            }
+            suma += pedido[i];
+        }
+        return total(mesa) == suma;
     }
 
     private boolean esArreglo(MesaDatos mesa) {
@@ -128,7 +140,7 @@ public class MesaMateriales extends BaseEntityBlock {
         return esPedido(mesa) || esArreglo(mesa);
     }
 
-    // Recetas: pedido (2 diamantes + 3 oro) y arreglo (lentes rotos + 2 oro + 1 redstone)
+    // Recetas: el pedido de la pantalla y el arreglo (lentes rotos + 2 oro + 1 redstone)
     private void fabricar(Level level, BlockPos pos, MesaDatos mesa, Player p) {
         boolean arreglo = esArreglo(mesa);
         if (arreglo && !(p instanceof ServerPlayer sp && JuegoLaser.necesitaArreglo(sp))) {
@@ -158,6 +170,7 @@ public class MesaMateriales extends BaseEntityBlock {
             return;
         }
         ItemStack pedido = new ItemStack(JuegoNieve.PEDIDO.get());
+        pedido.getOrCreateTag().putString("contenido", Arrays.toString(JuegoLaser.pedido()));
         if (!p.getInventory().add(pedido)) {
             p.drop(pedido, false);
         }

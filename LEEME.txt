@@ -41,3 +41,9 @@ CAMBIOS 1.5.0
   - Fabricacion: mano vacia agarra un material; con receta completa, mantener para fabricar.
   - Tres versiones de cada mesa.
   - Texturas en src/main/resources/assets/juegonieve/textures
+
+CAMBIOS 1.6.0
+  - Mesa de entregas con pantalla. Cuenta atras de 10 s en los juegos lazer.
+  - Pedidos al azar (1 a 5 materiales): fabricar en la mesa de fabricacion y
+    entregar con clic derecho en la mesa de entregas.
+  - Los materiales del juego no se pueden tirar.
