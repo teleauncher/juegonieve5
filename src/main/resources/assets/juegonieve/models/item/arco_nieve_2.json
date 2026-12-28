@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "juegonieve:item/arco_nieve_2"
+  }
+}

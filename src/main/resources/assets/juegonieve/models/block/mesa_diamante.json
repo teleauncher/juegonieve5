@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "juegonieve:block/mesa_diamante",
+    "side": "juegonieve:block/mesa_lado",
+    "bottom": "juegonieve:block/mesa_lado"
+  }
+}
