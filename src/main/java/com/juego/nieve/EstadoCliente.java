@@ -1,6 +1,8 @@
 package com.juego.nieve;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -51,7 +53,18 @@ public class EstadoCliente {
 
     public static int[] pedido = new int[0];
 
+    /** Rayo visible hasta el instante "fin" (milisegundos). */
+    public record Visible(Red.Rayo rayo, long fin) {
+    }
+
+    public static final List<Visible> RAYOS = new ArrayList<>();
+
+    public static void recibir(Red.Rayo r) {
+        RAYOS.add(new Visible(r, System.currentTimeMillis() + (r.fuerte() ? 300 : 100)));
+    }
+
     public static void limpiar() {
+        RAYOS.clear();
         pedido = new int[0];
         ESTADOS.clear();
         LASER.clear();

@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -87,6 +89,8 @@ public class JuegoNieve {
     public static final RegistryObject<BlockEntityType<GeneradorDatos>> GENERADOR_DATOS =
             DATOS_BLOQUE.register("generador",
                     () -> BlockEntityType.Builder.of(GeneradorDatos::new, GENERADOR.get()).build(null));
+    public static final RegistryObject<Block> BLOQUE_CARBON = bloque("bloque_carbon",
+            () -> new Block(BlockBehaviour.Properties.of().strength(0.8F).sound(SoundType.STONE)));
     public static final RegistryObject<Block> BLOQUE_IMPULSO = bloque("bloque_impulso",
             () -> new Block(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.METAL)));
     public static final RegistryObject<BlockEntityType<MesaDatos>> MESA_DATOS = DATOS_BLOQUE.register("mesa",
@@ -111,11 +115,22 @@ public class JuegoNieve {
         e.put(MOB_LASER.get(), MobLaser.atributos().build());
     }
 
+    public static final DeferredRegister<SoundEvent> SONIDOS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
+    public static final RegistryObject<SoundEvent> SONIDO_LASER = sonido("laser");
+    public static final RegistryObject<SoundEvent> SONIDO_LASER_LARGO = sonido("laser_largo");
+
+    private static RegistryObject<SoundEvent> sonido(String nombre) {
+        return SONIDOS.register(nombre,
+                () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID, nombre)));
+    }
+
     public JuegoNieve() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
         ENTIDADES.register(bus);
         BLOQUES.register(bus);
+        SONIDOS.register(bus);
         DATOS_BLOQUE.register(bus);
         bus.addListener(this::atributos);
         bus.addListener(this::pestanas);

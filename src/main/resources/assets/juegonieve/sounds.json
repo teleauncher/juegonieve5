@@ -1,0 +1,12 @@
+{
+  "laser": {
+    "sounds": [
+      "juegonieve:laser"
+    ]
+  },
+  "laser_largo": {
+    "sounds": [
+      "juegonieve:laser_largo"
+    ]
+  }
+}

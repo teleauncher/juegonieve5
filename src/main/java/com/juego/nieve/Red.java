@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Mensajes entre el servidor y los jugadores. */
 public class Red {
     private static final SimpleChannel CANAL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(JuegoNieve.ID, "main"), () -> "4", "4"::equals, "4"::equals);
+            new ResourceLocation(JuegoNieve.ID, "main"), () -> "5", "5"::equals, "5"::equals);
 
     public record Estado(UUID id, boolean fuego, int calor, boolean congelado, int progreso, boolean carreras) {
     }
@@ -44,7 +44,28 @@ public class Red {
         CANAL.send(PacketDistributor.ALL.noArg(), new Pedido(cantidades == null ? new int[0] : cantidades));
     }
 
+    /** Un rayo laser que hay que dibujar. */
+    public record Rayo(double x1, double y1, double z1, double x2, double y2, double z2, boolean fuerte) {
+    }
+
+    public static void enviarRayo(Rayo rayo) {
+        CANAL.send(PacketDistributor.ALL.noArg(), rayo);
+    }
+
     public static void registrar() {
+        CANAL.registerMessage(5, Rayo.class, (r, b) -> {
+            b.writeDouble(r.x1());
+            b.writeDouble(r.y1());
+            b.writeDouble(r.z1());
+            b.writeDouble(r.x2());
+            b.writeDouble(r.y2());
+            b.writeDouble(r.z2());
+            b.writeBoolean(r.fuerte());
+        }, b -> new Rayo(b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(),
+                b.readDouble(), b.readBoolean()), (r, c) -> {
+            c.get().enqueueWork(() -> EstadoCliente.recibir(r));
+            c.get().setPacketHandled(true);
+        });
         CANAL.registerMessage(4, Pedido.class, (m, b) -> b.writeVarIntArray(m.cantidades()),
                 b -> new Pedido(b.readVarIntArray()), (m, c) -> {
                     c.get().enqueueWork(() -> EstadoCliente.pedido = m.cantidades());

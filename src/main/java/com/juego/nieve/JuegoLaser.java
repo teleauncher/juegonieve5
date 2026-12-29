@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.MinecraftServer;
@@ -23,7 +22,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 /** Juego "juegos lazer". */
 public class JuegoLaser {
@@ -161,11 +159,11 @@ public class JuegoLaser {
         } else if (tipo == 0 && j.energia >= 25.0F && j.espera == 0) {
             j.energia -= 25.0F;
             j.espera = 10;
-            MobLaser mob = disparar(p, 32.0, 2.0F);
+            MobLaser mob = disparar(p, 32.0, true);
             if (mob != null) {
                 mob.kill();
             }
-            sonido(p, SoundEvents.FIREWORK_ROCKET_BLAST);
+            sonido(p, JuegoNieve.SONIDO_LASER.get());
             enviar(p, j);
         }
     }
@@ -208,7 +206,10 @@ public class JuegoLaser {
             }
         } else if (j.rayoLargo && j.energia > 0 && j.vidas > 0) {
             j.energia = Math.max(0.0F, j.energia - 0.5F); // 10 % por segundo
-            MobLaser mob = disparar(p, 48.0, 0.8F);
+            if (p.tickCount % 10 == 0) {
+                sonido(p, JuegoNieve.SONIDO_LASER_LARGO.get());
+            }
+            MobLaser mob = disparar(p, 48.0, false);
             if (mob != null) {
                 mob.quemar();
             }
@@ -221,7 +222,7 @@ public class JuegoLaser {
     }
 
     /** Dibuja el rayo y devuelve el monstruo alcanzado, si hay alguno. */
-    private static MobLaser disparar(ServerPlayer p, double alcance, float grosor) {
+    private static MobLaser disparar(ServerPlayer p, double alcance, boolean fuerte) {
         ServerLevel nivel = p.serverLevel();
         Vec3 ojos = p.getEyePosition();
         Vec3 mira = p.getLookAngle();
@@ -234,13 +235,10 @@ public class JuegoLaser {
         if (golpe != null) {
             fin = golpe.getEntity().position().add(0.0, 1.0, 0.0);
         }
-        Vec3 inicio = ojos.add(0.0, -0.15, 0.0);
-        Vec3 linea = fin.subtract(inicio);
-        DustParticleOptions rojo = new DustParticleOptions(new Vector3f(1.0F, 0.0F, 0.0F), grosor);
-        for (double d = 1.0; d < linea.length(); d += 0.5) {
-            Vec3 punto = inicio.add(linea.normalize().scale(d));
-            nivel.sendParticles(rojo, punto.x, punto.y, punto.z, 1, 0.0, 0.0, 0.0, 0.0);
-        }
+        // Sale un poco abajo y a la derecha de los ojos para que se vea en primera persona
+        Vec3 derecha = mira.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
+        Vec3 inicio = ojos.add(derecha.scale(0.2)).add(0.0, -0.2, 0.0).add(mira.scale(0.4));
+        Red.enviarRayo(new Red.Rayo(inicio.x, inicio.y, inicio.z, fin.x, fin.y, fin.z, fuerte));
         return golpe != null ? (MobLaser) golpe.getEntity() : null;
     }
 
@@ -308,12 +306,11 @@ public class JuegoLaser {
             return;
         }
         j.inmunidad = INMUNIDAD;
-        sonido(p, SoundEvents.PLAYER_HURT);
+        sonido(p, SoundEvents.GLASS_BREAK);
         if (j.vidas <= 0) {
             derribar(p, j, LEVANTARSE);
         } else if (--j.vidas <= 0) {
             derribar(p, j, ARREGLAR);
-            sonido(p, SoundEvents.GLASS_BREAK);
             p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
             darRoto(p);
         }

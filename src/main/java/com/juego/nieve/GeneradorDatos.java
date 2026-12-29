@@ -2,7 +2,6 @@ package com.juego.nieve;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -20,11 +19,11 @@ public class GeneradorDatos extends BlockEntity {
         }
         datos.ronda = Juego.ronda();
         BlockPos arriba = pos.above(2);
-        if (level.getBlockState(arriba).is(Blocks.COAL_BLOCK)) {
+        if (level.getBlockState(arriba).is(JuegoNieve.BLOQUE_CARBON.get())) {
             level.removeBlock(arriba, false); // el de la partida anterior
         }
         if (level.isEmptyBlock(arriba) && level.random.nextFloat() < PROBABILIDAD) {
-            level.setBlockAndUpdate(arriba, Blocks.COAL_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(arriba, JuegoNieve.BLOQUE_CARBON.get().defaultBlockState());
         }
     }
 }

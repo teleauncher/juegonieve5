@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /** Juego "hielo y fuego": arco de nieve, calor y congelacion. */
 public class Juego {
@@ -82,7 +81,7 @@ public class Juego {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             p.stopUsingItem();
             p.getInventory().clearOrCountMatchingItems(
-                    s -> s.is(JuegoNieve.ARCO_NIEVE.get()) || s.is(ItemTags.COALS) || s.is(Items.COAL_BLOCK),
+                    s -> s.is(JuegoNieve.ARCO_NIEVE.get()) || s.is(ItemTags.COALS) || s.is(JuegoNieve.BLOQUE_CARBON.get().asItem()),
                     -1, p.inventoryMenu.getCraftSlots());
             p.containerMenu.broadcastChanges();
         }

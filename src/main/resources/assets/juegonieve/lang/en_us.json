@@ -32,5 +32,6 @@
   "block.juegonieve.mesa_deposito_3": "Mesa de materiales 3",
   "block.juegonieve.mesa_fabrica_3": "Mesa de fabricación 3",
   "block.juegonieve.mesa_entrega": "Mesa de entregas",
-  "block.juegonieve.generador_carbon": "Generador de carbón"
+  "block.juegonieve.generador_carbon": "Generador de carbón",
+  "block.juegonieve.bloque_carbon": "Carbón de fogata"
 }

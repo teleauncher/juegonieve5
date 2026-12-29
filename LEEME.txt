@@ -52,3 +52,7 @@ CAMBIOS 1.7.0
   - Carreras: no puedes agacharte ni bajarte del carrito.
   - Lazer: sin lentes tambien te golpean (20 pulsaciones para levantarte).
   - Generador de carbon: al iniciar hieloyfuego, 10 % de poner un bloque de carbon 2 bloques arriba.
+
+CAMBIOS 1.8.0
+  - El bloque de carbon del generador se rompe a mano y suelta 1 carbon.
+  - Lazer: rayo de luz real, sonidos de disparo y de cristal al recibir un golpe.

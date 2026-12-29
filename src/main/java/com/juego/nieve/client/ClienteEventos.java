@@ -7,6 +7,13 @@ import com.juego.nieve.Red;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
@@ -159,6 +166,46 @@ public class ClienteEventos {
         if (e.getKeyCode() != 256 && sobreLentes(e.getScreen())) { // 256 = Escape
             e.setCanceled(true);
         }
+    }
+
+    /** Rayos laser: nucleo brillante con un halo rojo, como el haz de un faro. */
+    @SubscribeEvent
+    public static void rayos(RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS
+                || EstadoCliente.RAYOS.isEmpty()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        long ahora = System.currentTimeMillis();
+        EstadoCliente.RAYOS.removeIf(v -> v.fin() < ahora);
+        Vec3 camara = e.getCamera().getPosition();
+        MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
+        PoseStack pose = e.getPoseStack();
+        for (EstadoCliente.Visible v : EstadoCliente.RAYOS) {
+            Red.Rayo r = v.rayo();
+            Vec3 inicio = new Vec3(r.x1(), r.y1(), r.z1());
+            Vec3 linea = new Vec3(r.x2(), r.y2(), r.z2()).subtract(inicio);
+            float largo = (float) linea.length();
+            if (largo < 0.1F) {
+                continue;
+            }
+            int alto = Mth.ceil(largo);
+            pose.pushPose();
+            pose.translate(inicio.x - camara.x, inicio.y - camara.y, inicio.z - camara.z);
+            Vec3 dir = linea.normalize();
+            pose.mulPose(new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F),
+                    new Vector3f((float) dir.x, (float) dir.y, (float) dir.z)));
+            pose.scale(1.0F, largo / alto, 1.0F);
+            pose.translate(-0.5, 0.0, -0.5);
+            BeaconRenderer.renderBeaconBeam(pose, buffer, BeaconRenderer.BEAM_LOCATION, e.getPartialTick(),
+                    1.0F, mc.level.getGameTime(), 0, alto, new float[] {1.0F, 0.05F, 0.05F},
+                    r.fuerte() ? 0.07F : 0.035F, r.fuerte() ? 0.15F : 0.08F);
+            pose.popPose();
+        }
+        buffer.endBatch();
     }
 
     @SubscribeEvent
