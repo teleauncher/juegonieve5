@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Juego "hielo y fuego": arco de nieve, calor y congelacion. */
 public class Juego {
@@ -35,12 +36,19 @@ public class Juego {
         return JUGADORES.get(p.getUUID());
     }
 
+    private static int ronda; // aumenta cada vez que se inicia el juego
+
+    public static int ronda() {
+        return ronda;
+    }
+
     public static boolean activo() {
         return !JUGADORES.isEmpty();
     }
 
     public static int iniciar(MinecraftServer server) {
         terminar(server);
+        ronda++;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.isSpectator()) {
                 continue;
@@ -74,7 +82,7 @@ public class Juego {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             p.stopUsingItem();
             p.getInventory().clearOrCountMatchingItems(
-                    s -> s.is(JuegoNieve.ARCO_NIEVE.get()) || s.is(ItemTags.COALS),
+                    s -> s.is(JuegoNieve.ARCO_NIEVE.get()) || s.is(ItemTags.COALS) || s.is(Items.COAL_BLOCK),
                     -1, p.inventoryMenu.getCraftSlots());
             p.containerMenu.broadcastChanges();
         }

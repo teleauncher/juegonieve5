@@ -29,7 +29,8 @@ import org.joml.Vector3f;
 public class JuegoLaser {
     public static final String ETIQUETA = "juegonieve_mob";
     public static final int VIDAS = 3;
-    public static final int ARREGLAR = 100;
+    public static final int ARREGLAR = 100;      // al romperse los lentes
+    public static final int LEVANTARSE = 20;     // golpe cuando ya no tienes lentes
     private static final int INMUNIDAD = 3 * 20;
 
     private static class Jugador {
@@ -38,6 +39,7 @@ public class JuegoLaser {
         boolean rayoLargo;
         boolean roto;
         int pulsaciones;
+        int necesarias;
         int inmunidad;
         int espera;
         double x, z;
@@ -131,7 +133,7 @@ public class JuegoLaser {
     }
 
     private static void enviar(ServerPlayer p, Jugador j) {
-        Red.enviarATodos(new Red.Laser(p.getUUID(), true, j.vidas, (int) j.energia, j.roto, j.pulsaciones));
+        Red.enviarATodos(new Red.Laser(p.getUUID(), true, j.vidas, (int) j.energia, j.roto, j.roto ? j.necesarias - j.pulsaciones : 0));
     }
 
     public static void accion(ServerPlayer p, int tipo) {
@@ -140,7 +142,7 @@ public class JuegoLaser {
             return;
         }
         if (tipo == 3) {
-            if (j.roto && ++j.pulsaciones >= ARREGLAR) {
+            if (j.roto && ++j.pulsaciones >= j.necesarias) {
                 j.roto = false;
                 j.pulsaciones = 0;
                 j.inmunidad = INMUNIDAD;
@@ -244,7 +246,7 @@ public class JuegoLaser {
 
     public static boolean cazable(ServerPlayer p) {
         Jugador j = JUGADORES.get(p.getUUID());
-        return j != null && j.vidas > 0;
+        return j != null && !j.roto; // tambien persiguen a quien no tiene lentes
     }
 
     public static boolean necesitaArreglo(ServerPlayer p) {
@@ -302,24 +304,30 @@ public class JuegoLaser {
     /** Un monstruo golpea a un jugador. */
     public static void golpe(ServerPlayer p) {
         Jugador j = JUGADORES.get(p.getUUID());
-        if (j == null || j.vidas <= 0 || j.inmunidad > 0) {
+        if (j == null || j.roto || j.inmunidad > 0) {
             return;
         }
-        j.vidas--;
         j.inmunidad = INMUNIDAD;
         sonido(p, SoundEvents.PLAYER_HURT);
         if (j.vidas <= 0) {
-            j.roto = true;
-            j.rayoLargo = false;
-            j.pulsaciones = 0;
-            p.stopRiding();
-            j.x = p.getX();
-            j.z = p.getZ();
+            derribar(p, j, LEVANTARSE);
+        } else if (--j.vidas <= 0) {
+            derribar(p, j, ARREGLAR);
             sonido(p, SoundEvents.GLASS_BREAK);
             p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
             darRoto(p);
         }
         enviar(p, j);
+    }
+
+    private static void derribar(ServerPlayer p, Jugador j, int pulsaciones) {
+        j.roto = true;
+        j.rayoLargo = false;
+        j.pulsaciones = 0;
+        j.necesarias = pulsaciones;
+        p.stopRiding();
+        j.x = p.getX();
+        j.z = p.getZ();
     }
 
     private static void sonido(ServerPlayer p, net.minecraft.sounds.SoundEvent sonido) {

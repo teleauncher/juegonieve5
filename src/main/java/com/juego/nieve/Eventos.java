@@ -1,6 +1,7 @@
 package com.juego.nieve;
 
 import net.minecraft.commands.Commands;
+import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
@@ -118,6 +119,16 @@ public class Eventos {
         if (e.getEntity() instanceof ServerPlayer p) {
             Juego.alMorir(p);
             JuegoLaser.alMorir(p);
+        }
+    }
+
+    // Durante las carreras nadie se baja del carrito
+    @SubscribeEvent
+    public static void bajar(EntityMountEvent e) {
+        if (e.isDismounting() && e.getEntityMounting() instanceof ServerPlayer p && p.isAlive()
+                && e.getEntityBeingMounted() instanceof CarritoEntity carrito && !carrito.isRemoved()
+                && Carreras.participa(p.getUUID())) {
+            e.setCanceled(true);
         }
     }
 

@@ -74,7 +74,7 @@ public class ClienteRegistro {
         }
         if (l.roto()) {
             g.fill(0, 0, ancho, alto, 0x668800CC);
-            g.drawCenteredString(mc.font, "Pulsa ESPACIO: " + l.progreso() + "/" + JuegoLaser.ARREGLAR,
+            g.drawCenteredString(mc.font, "Pulsa ESPACIO para levantarte. Faltan: " + l.progreso(),
                     ancho / 2, alto / 2 - 30, 0xFFFFFF);
         }
         int arriba = alto / 2 - 50;

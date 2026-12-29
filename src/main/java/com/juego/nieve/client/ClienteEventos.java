@@ -112,8 +112,14 @@ public class ClienteEventos {
             input.right = false;
             input.jumping = false;
             input.shiftKeyDown = false;
-        } else if (e.getEntity().getVehicle() instanceof CarritoEntity) {
-            input.jumping = false;
+        } else {
+            if (e.getEntity().getVehicle() instanceof CarritoEntity) {
+                input.jumping = false;
+            }
+            Red.Estado estado = EstadoCliente.de(id);
+            if (estado != null && estado.carreras()) {
+                input.shiftKeyDown = false; // sin agacharse durante las carreras
+            }
         }
     }
 

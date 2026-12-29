@@ -47,3 +47,8 @@ CAMBIOS 1.6.0
   - Pedidos al azar (1 a 5 materiales): fabricar en la mesa de fabricacion y
     entregar con clic derecho en la mesa de entregas.
   - Los materiales del juego no se pueden tirar.
+
+CAMBIOS 1.7.0
+  - Carreras: no puedes agacharte ni bajarte del carrito.
+  - Lazer: sin lentes tambien te golpean (20 pulsaciones para levantarte).
+  - Generador de carbon: al iniciar hieloyfuego, 10 % de poner un bloque de carbon 2 bloques arriba.
