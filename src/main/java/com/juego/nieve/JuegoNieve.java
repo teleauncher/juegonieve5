@@ -90,7 +90,11 @@ public class JuegoNieve {
             DATOS_BLOQUE.register("generador",
                     () -> BlockEntityType.Builder.of(GeneradorDatos::new, GENERADOR.get()).build(null));
     public static final RegistryObject<Block> BLOQUE_CARBON = bloque("bloque_carbon",
-            () -> new Block(BlockBehaviour.Properties.of().strength(0.8F).sound(SoundType.STONE)));
+            () -> new BloqueCarbon(BlockBehaviour.Properties.of().strength(0.8F).sound(SoundType.STONE)));
+    public static final RegistryObject<Block> BLOQUE_SALTO_ALTO = bloque("bloque_salto_alto",
+            () -> new Block(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.METAL)));
+    public static final RegistryObject<Block> BLOQUE_SALTO = bloque("bloque_salto",
+            () -> new Block(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.METAL)));
     public static final RegistryObject<Block> BLOQUE_IMPULSO = bloque("bloque_impulso",
             () -> new Block(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.METAL)));
     public static final RegistryObject<BlockEntityType<MesaDatos>> MESA_DATOS = DATOS_BLOQUE.register("mesa",

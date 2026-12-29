@@ -36,17 +36,17 @@ public class Eventos {
     public static void comandos(RegisterCommandsEvent e) {
         e.getDispatcher().register(Commands.literal("hieloyfuego")
                 .requires(s -> s.hasPermission(2))
-                .then(Commands.literal("iniciar").executes(c -> {
+                .then(Commands.literal("start").executes(c -> {
                     int n = Juego.iniciar(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("Hielo y fuego iniciado: " + n + " jugador(es)."), true);
                     return n;
                 }))
-                .then(Commands.literal("terminar").executes(c -> {
+                .then(Commands.literal("stop").executes(c -> {
                     Juego.terminar(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("Hielo y fuego terminado."), true);
                     return 1;
                 }))
-                .then(Commands.literal("quitar").executes(c -> {
+                .then(Commands.literal("clear").executes(c -> {
                     Juego.quitarObjetos(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("Arcos y carbón eliminados."), true);
                     return 1;
@@ -54,12 +54,12 @@ public class Eventos {
 
         e.getDispatcher().register(Commands.literal("juegoslazer")
                 .requires(s -> s.hasPermission(2))
-                .then(Commands.literal("iniciar").executes(c -> {
+                .then(Commands.literal("start").executes(c -> {
                     int n = JuegoLaser.iniciar(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("Juegos lazer iniciado: " + n + " jugador(es)."), true);
                     return n;
                 }))
-                .then(Commands.literal("terminar").executes(c -> {
+                .then(Commands.literal("stop").executes(c -> {
                     JuegoLaser.terminar(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("Juegos lazer terminado."), true);
                     return 1;
@@ -67,17 +67,17 @@ public class Eventos {
 
         e.getDispatcher().register(Commands.literal("carreras")
                 .requires(s -> s.hasPermission(2))
-                .then(Commands.literal("iniciar").executes(c -> {
+                .then(Commands.literal("start").executes(c -> {
                     int n = Carreras.iniciar(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("Carreras iniciadas: " + n + " jugador(es)."), true);
                     return n;
                 }))
-                .then(Commands.literal("terminar").executes(c -> {
+                .then(Commands.literal("stop").executes(c -> {
                     Carreras.terminar(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("Carreras terminadas."), true);
                     return 1;
                 }))
-                .then(Commands.literal("quitar").executes(c -> {
+                .then(Commands.literal("clear").executes(c -> {
                     Carreras.quitarCarritos(c.getSource().getServer());
                     c.getSource().sendSuccess(() -> Component.literal("Carritos eliminados."), true);
                     return 1;

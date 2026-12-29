@@ -1,8 +1,6 @@
 package com.juego.nieve;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -25,14 +23,6 @@ public class Generador extends BaseEntityBlock {
     @Override
     public RenderShape getRenderShape(BlockState estado) {
         return RenderShape.MODEL;
-    }
-
-    // Colocado a mitad de partida, espera a la siguiente
-    @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState estado, LivingEntity quien, ItemStack stack) {
-        if (level.getBlockEntity(pos) instanceof GeneradorDatos datos) {
-            datos.ronda = Juego.ronda();
-        }
     }
 
     @Override

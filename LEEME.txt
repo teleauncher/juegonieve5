@@ -1,21 +1,21 @@
 JUEGO DE NIEVE 1.1.0 (Forge 1.20.1)
 
 HIELO Y FUEGO
-  /hieloyfuego iniciar | terminar | quitar (quita arcos y carbon)
+  /hieloyfuego start | stop | clear (quita arcos y carbon)
   - Calor: se acaba en 1 minuto. Fogata a 5 bloques: +5% por segundo.
   - Fogatas: duran 10 s. Clic derecho con carbon: +1 s.
   - Apagada: clic derecho con carbon teniendo 3 para encenderla.
   - Congelado: pulsa ESPACIO 20 veces.
 
 CARRERAS
-  /carreras iniciar | terminar | quitar (quita carritos)
+  /carreras start | stop | clear (quita carritos)
 
 CAMBIOS 1.2.0
   - Congelado por frio: ya no se puede salir, solo al morir.
   - Fogatas: maximo 10 s, no se coloca nada encima.
-  - /carreras iniciar: apareces ya montado en el carrito.
+  - /carreras start: apareces ya montado en el carrito.
 
-JUEGOS LAZER   /juegoslazer iniciar | terminar
+JUEGOS LAZER   /juegoslazer start | stop
   - Mano vacia: clic izquierdo = rayo fuerte (50 %), clic derecho = rayo largo (10 %/s).
   - La energia se recarga 5 % por segundo.
   - 3 vidas. Lentes rotos: pulsa ESPACIO 100 veces.
@@ -56,3 +56,9 @@ CAMBIOS 1.7.0
 CAMBIOS 1.8.0
   - El bloque de carbon del generador se rompe a mano y suelta 1 carbon.
   - Lazer: rayo de luz real, sonidos de disparo y de cristal al recibir un golpe.
+
+CAMBIOS 1.9.0
+  - Comandos: start, stop, clear.
+  - Generador: 10 % al iniciar y cada 5 s. El carbon se recoge con clic derecho.
+  - Carreras: bloques de salto alto (verde) y salto largo (azul).
+  - Lazer: puntos y 15 minutos; al terminar quita lo que dio el juego.

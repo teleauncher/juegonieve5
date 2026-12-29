@@ -2,8 +2,8 @@ package com.juego.nieve;
 
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -65,8 +65,9 @@ public class MesaEntrega extends BaseEntityBlock {
             } else {
                 s.shrink(1);
                 nivel.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.0F, 1.0F);
-                nivel.getServer().getPlayerList().broadcastSystemMessage(Component.literal(
-                        "§a" + p.getGameProfile().getName() + " entregó un pedido"), false);
+                if (p instanceof ServerPlayer jugador) {
+                    JuegoLaser.entregado(jugador);
+                }
                 JuegoLaser.nuevoPedido(nivel);
             }
         }

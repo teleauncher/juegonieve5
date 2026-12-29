@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
 /** Carrito montable: avanza hacia donde miras cada vez que pulsas espacio. */
@@ -24,6 +25,7 @@ public class CarritoEntity extends Entity {
 
     private double vx, vz;
     private int pasos;
+    private int espera;
     private double destinoX, destinoY, destinoZ;
     private float destinoGiro;
 
@@ -47,15 +49,27 @@ public class CarritoEntity extends Entity {
     }
 
     /** Revisa todo el tramo recorrido para no saltarse el bloque al ir muy rapido. */
-    private boolean pasoPorImpulsor(Vec3 desde, Vec3 hasta) {
+    private boolean pasoPor(Block bloque, Vec3 desde, Vec3 hasta) {
         int partes = 1 + (int) (desde.distanceTo(hasta) / 0.4);
         for (int i = 0; i <= partes; i++) {
             Vec3 punto = desde.lerp(hasta, (double) i / partes);
             BlockPos abajo = BlockPos.containing(punto.x, punto.y - 0.2, punto.z);
-            if (level().getBlockState(abajo).is(JuegoNieve.BLOQUE_IMPULSO.get())) {
+            if (level().getBlockState(abajo).is(bloque)) {
                 return true;
             }
         }
+        return false;
+    }
+
+    private void saltar(double fuerza) {
+        espera = 10;
+        setDeltaMovement(getDeltaMovement().x, fuerza, getDeltaMovement().z);
+        playSound(SoundEvents.SLIME_BLOCK_FALL, 1.0F, 1.3F);
+    }
+
+    // Sin dano de caida para el piloto despues de un salto
+    @Override
+    public boolean causeFallDamage(float distancia, float multiplicador, DamageSource fuente) {
         return false;
     }
 
@@ -87,7 +101,17 @@ public class CarritoEntity extends Entity {
             setDeltaMovement(vx, caida, vz);
             Vec3 antes = position();
             move(MoverType.SELF, getDeltaMovement());
-            if (piloto != null && pasoPorImpulsor(antes, position())) {
+            if (espera > 0) {
+                espera--;
+            }
+            if (piloto != null && espera == 0 && pasoPor(JuegoNieve.BLOQUE_SALTO_ALTO.get(), antes, position())) {
+                saltar(1.1); // hacia arriba
+            } else if (piloto != null && espera == 0 && pasoPor(JuegoNieve.BLOQUE_SALTO.get(), antes, position())) {
+                saltar(0.65); // salto largo hacia delante
+                vx = frente.x * 1.4;
+                vz = frente.z * 1.4;
+            }
+            if (piloto != null && pasoPor(JuegoNieve.BLOQUE_IMPULSO.get(), antes, position())) {
                 vx = frente.x * TURBO;
                 vz = frente.z * TURBO;
                 playSound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.6F, 1.2F);

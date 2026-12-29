@@ -14,14 +14,12 @@ public class GeneradorDatos extends BlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState estado, GeneradorDatos datos) {
-        if (!Juego.activo() || datos.ronda == Juego.ronda()) {
+        // Primer intento al iniciar y luego cada 5 segundos, mientras dure el juego
+        if (!Juego.activo() || (datos.ronda == Juego.ronda() && level.getGameTime() % 100 != 0)) {
             return;
         }
         datos.ronda = Juego.ronda();
         BlockPos arriba = pos.above(2);
-        if (level.getBlockState(arriba).is(JuegoNieve.BLOQUE_CARBON.get())) {
-            level.removeBlock(arriba, false); // el de la partida anterior
-        }
         if (level.isEmptyBlock(arriba) && level.random.nextFloat() < PROBABILIDAD) {
             level.setBlockAndUpdate(arriba, JuegoNieve.BLOQUE_CARBON.get().defaultBlockState());
         }

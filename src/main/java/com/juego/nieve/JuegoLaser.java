@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.world.BossEvent;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -47,6 +49,38 @@ public class JuegoLaser {
     private static final Map<UUID, Jugador> JUGADORES = new HashMap<>();
 
     private static int cuenta;        // ticks que faltan para empezar
+    private static final int DURACION = 15 * 60 * 20;
+    private static int tiempo;        // ticks que quedan de partida
+    private static final Map<UUID, Integer> PUNTOS = new HashMap<>();
+    private static final Map<UUID, ServerBossEvent> BARRAS = new HashMap<>();
+
+    public static void entregado(ServerPlayer p) {
+        if (participa(p)) {
+            int puntos = PUNTOS.merge(p.getUUID(), 1, Integer::sum);
+            p.server.getPlayerList().broadcastSystemMessage(Component.literal(
+                    "§a" + p.getGameProfile().getName() + " entregó un pedido. Puntos: " + puntos), false);
+            barra(p);
+        }
+    }
+
+    /** Barra superior con el tiempo que queda y los puntos de cada uno. */
+    private static void barra(ServerPlayer p) {
+        ServerBossEvent barra = BARRAS.computeIfAbsent(p.getUUID(), id -> new ServerBossEvent(
+                Component.empty(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS));
+        int segundos = (tiempo + 19) / 20;
+        barra.setName(Component.literal(String.format("Tiempo %02d:%02d  |  Puntos: %d",
+                segundos / 60, segundos % 60, PUNTOS.getOrDefault(p.getUUID(), 0))));
+        barra.setProgress(tiempo / (float) DURACION);
+        barra.addPlayer(p);
+    }
+
+    /** Quita todo lo que da este juego. */
+    private static void limpiarInventario(ServerPlayer p) {
+        p.getInventory().clearOrCountMatchingItems(s -> MesaOre.esDelJuego(s)
+                        || s.is(JuegoNieve.VISOR_ROTO.get()) || s.is(JuegoNieve.PEDIDO.get()),
+                -1, p.inventoryMenu.getCraftSlots());
+        p.containerMenu.broadcastChanges();
+    }
     private static int[] pedido;      // cantidad de cada material, o null
 
     public static int[] pedido() {
@@ -98,12 +132,26 @@ public class JuegoLaser {
     }
 
     public static void terminar(MinecraftServer server) {
+        if (!JUGADORES.isEmpty() && !PUNTOS.isEmpty()) {
+            server.getPlayerList().broadcastSystemMessage(Component.literal("§e--- Puntuación final ---"), false);
+            PUNTOS.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).forEach(dato -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(dato.getKey());
+                if (p != null) {
+                    server.getPlayerList().broadcastSystemMessage(Component.literal(
+                            p.getGameProfile().getName() + ": " + dato.getValue()), false);
+                }
+            });
+        }
+        BARRAS.values().forEach(ServerBossEvent::removeAllPlayers);
+        BARRAS.clear();
+        PUNTOS.clear();
+        tiempo = 0;
         for (UUID id : JUGADORES.keySet()) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p != null) {
                 p.setForcedPose(null);
                 p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                quitarRotos(p);
+                limpiarInventario(p);
             }
             Red.enviarATodos(new Red.Laser(id, false, 0, 0, false, 0));
         }
@@ -119,6 +167,9 @@ public class JuegoLaser {
     }
 
     public static void olvidar() {
+        BARRAS.clear();
+        PUNTOS.clear();
+        tiempo = 0;
         cuenta = 0;
         pedido = null;
         JUGADORES.clear();
@@ -343,8 +394,22 @@ public class JuegoLaser {
             if (--cuenta == 0) {
                 titulo(server, "§a¡YA!");
                 nuevoPedido(server.overworld());
+                tiempo = DURACION;
             }
             return;
+        }
+        if (--tiempo <= 0) {
+            titulo(server, "§c¡TIEMPO!");
+            terminar(server);
+            return;
+        }
+        if (tiempo % 20 == 0) {
+            for (UUID id : JUGADORES.keySet()) {
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                if (p != null) {
+                    barra(p);
+                }
+            }
         }
         if (server.getTickCount() % 20 == 0) {
             Red.enviarPedido(pedido); // para quien se conecte despues
